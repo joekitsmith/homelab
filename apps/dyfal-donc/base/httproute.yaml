@@ -1,0 +1,124 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: dyfal-donc
+  labels:
+    app.kubernetes.io/part-of: dyfal-donc
+spec:
+  parentRefs:
+    - name: traefik-gateway
+      namespace: traefik
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/auth/guest
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: strip-api
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: limit-auth-guest
+      backendRefs:
+        - name: api
+          port: 8000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/auth/recovery/
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: strip-api
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: limit-auth-recovery
+      backendRefs:
+        - name: api
+          port: 8000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/auth/
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: strip-api
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: limit-auth
+      backendRefs:
+        - name: api
+          port: 8000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/me/problem-reports
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: strip-api
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: limit-problem-reports
+      backendRefs:
+        - name: api
+          port: 8000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/exercises/
+        - path:
+            type: PathPrefix
+            value: /api/items/
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: strip-api
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: limit-speech
+      backendRefs:
+        - name: api
+          port: 8000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: strip-api
+      backendRefs:
+        - name: api
+          port: 8000
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: web
+          port: 3000

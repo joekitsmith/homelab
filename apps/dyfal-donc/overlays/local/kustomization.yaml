@@ -15,3 +15,11 @@ configMapGenerator:
       - WEBAUTHN_RP_ID=dyfal-donc.localhost
       - WEBAUTHN_ORIGINS=http://dyfal-donc.localhost
       - SESSION_COOKIE_SECURE=false
+patches:
+  - target:
+      kind: HTTPRoute
+      name: dyfal-donc
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value: [dyfal-donc.localhost]
