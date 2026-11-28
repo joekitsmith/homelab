@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+#MISE description="Lint, render and schema-check everything in the repo"
+#MISE depends=["render"]
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+CRD_CATALOG_REF=784ec895547a36e548e6810b41f27baade3a0890
+CRD_SCHEMAS="https://raw.githubusercontent.com/datreeio/CRDs-catalog/${CRD_CATALOG_REF}/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
+
+for tool in yamllint kubeconform terraform tflint shellcheck actionlint; do
+  command -v "$tool" >/dev/null || { echo "${tool} not found; run 'mise install'" >&2; exit 1; }
+done
+
+echo "==> yamllint"
+yamllint .
+
+echo "==> kubeconform"
+kubeconform -strict -summary -schema-location default -schema-location "$CRD_SCHEMAS" .render
+
+echo "==> terraform"
+terraform fmt -check -recursive terraform
+find terraform -name '*.tf' -not -path '*/.terraform/*' -exec dirname {} \; | sort -u | while IFS= read -r dir; do
+  terraform -chdir="$dir" init -backend=false -input=false >/dev/null
+  terraform -chdir="$dir" validate
+  tflint --chdir="$dir"
+done
+
+echo "==> shellcheck"
+scripts=$(find bootstrap .mise/tasks -type f \( -name '*.sh' -o -path '.mise/tasks/*' \) | sort)
+if [ -n "$scripts" ]; then
+  echo "$scripts" | xargs shellcheck -x
+fi
+
+echo "==> actionlint"
+if ls .github/workflows/*.y*ml >/dev/null 2>&1; then
+  actionlint
+fi

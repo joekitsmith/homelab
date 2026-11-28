@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Scan rendered manifests, Dockerfiles and Terraform for misconfigurations"
+#MISE depends=["render"]
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+command -v trivy >/dev/null || { echo "trivy not found; run 'mise install'" >&2; exit 1; }
+
+trivy config --quiet --exit-code 1 --severity HIGH,CRITICAL --misconfig-scanners kubernetes .render
+trivy config --quiet --exit-code 1 --severity HIGH,CRITICAL --misconfig-scanners dockerfile,terraform \
+  --skip-dirs .render,.git,.agents,.secrets,.terraform .
