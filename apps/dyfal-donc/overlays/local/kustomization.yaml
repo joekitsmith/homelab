@@ -1,3 +1,17 @@
 resources:
   - ../../base
   - database.sealed.yaml
+images:
+  - name: ghcr.io/joekitsmith/dyfal-donc-api
+    newTag: "2026.11.28.2"
+  - name: ghcr.io/joekitsmith/dyfal-donc-tts
+    newTag: "2026.11.28.2"
+  - name: ghcr.io/joekitsmith/dyfal-donc-web
+    newTag: "2026.11.28.2"
+configMapGenerator:
+  - name: api-settings
+    behavior: merge
+    literals:
+      - WEBAUTHN_RP_ID=dyfal-donc.localhost
+      - WEBAUTHN_ORIGINS=http://dyfal-donc.localhost
+      - SESSION_COOKIE_SECURE=false

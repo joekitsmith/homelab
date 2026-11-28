@@ -3,3 +3,13 @@ resources:
   - namespace.yaml
   - postgres-service.yaml
   - postgres-statefulset.yaml
+  - api-service.yaml
+  - api-deployment.yaml
+  - tts-service.yaml
+  - tts-deployment.yaml
+  - web-service.yaml
+  - web-deployment.yaml
+configMapGenerator:
+  - name: api-settings
+    literals:
+      - WEBAUTHN_RP_NAME=dyfal-donc

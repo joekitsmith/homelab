@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: tts
+  labels:
+    app.kubernetes.io/name: tts
+    app.kubernetes.io/part-of: dyfal-donc
+spec:
+  selector:
+    app.kubernetes.io/name: tts
+  ports:
+    - name: http
+      port: 8001
+      targetPort: http
