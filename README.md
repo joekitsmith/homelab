@@ -1,6 +1,20 @@
 # homelab
 k3s + Argo CD on a Raspberry Pi, serving joekitsmith.dev
 
+## Development
+
+Install [mise](https://mise.jdx.dev), then from the repo root:
+
+```bash
+mise install                       # install the pinned tools
+mise tasks                         # list the available tasks
+mise run validate                  # lint, render and schema-check everything
+mise run scan                      # secret and misconfiguration scans
+mise exec -- pre-commit install    # run the checks on every commit
+```
+
+CI runs the same checks on every pull request.
+
 ## Versions
 
-CLI tools are pinned exactly in `mise.toml`; install them with `mise install`. A new release is only adopted once it is at least 7 days old.
+CLI tools are pinned exactly in `mise.toml`. A new release is only adopted once it is at least 7 days old; see [Supply chain](docs/security.md#supply-chain) for how to update a tool and for the process for security fixes.
