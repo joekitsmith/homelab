@@ -9,6 +9,9 @@ resources:
   - tts-deployment.yaml
   - web-service.yaml
   - web-deployment.yaml
+  - strip-api.yaml
+  - rate-limits.yaml
+  - httproute.yaml
 configMapGenerator:
   - name: api-settings
     literals:

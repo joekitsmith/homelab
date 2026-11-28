@@ -1,0 +1,10 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-api
+  labels:
+    app.kubernetes.io/part-of: dyfal-donc
+spec:
+  stripPrefix:
+    prefixes:
+      - /api

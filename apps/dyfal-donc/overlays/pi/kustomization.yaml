@@ -23,3 +23,10 @@ patches:
       - op: replace
         path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
         value: 10Gi
+  - target:
+      kind: HTTPRoute
+      name: dyfal-donc
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value: [dyfal-donc.joekitsmith.dev]
