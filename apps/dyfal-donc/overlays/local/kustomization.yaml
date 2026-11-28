@@ -1,0 +1,3 @@
+resources:
+  - ../../base
+  - database.sealed.yaml

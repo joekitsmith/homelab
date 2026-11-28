@@ -46,6 +46,34 @@ unset TUNNEL_TOKEN
 
 Then commit the `*.sealed.yaml` file and enable the connector as described in [platform/cloudflared](../platform/cloudflared/README.md).
 
+## App credentials
+
+Each app overlay holds its own sealed copy of the app's credentials, so the local cluster and the server use different values.
+
+For dyfal-donc this is `database-credentials`, with the Postgres user, password and database name and the `DATABASE_URL` built from them. Generate the password and write the Secret without printing it, then seal it:
+
+```bash
+dir=apps/dyfal-donc/overlays/local
+pw=$(openssl rand -hex 24)
+cat > "$dir/database.secret.yaml" <<EOF
+apiVersion: v1
+kind: Secret
+metadata:
+  name: database-credentials
+  namespace: dyfal-donc
+stringData:
+  POSTGRES_USER: dyfal
+  POSTGRES_PASSWORD: ${pw}
+  POSTGRES_DB: dyfal
+  DATABASE_URL: postgresql+psycopg://dyfal:${pw}@postgres:5432/dyfal
+EOF
+unset pw
+mise run seal "$dir/database.secret.yaml"
+rm "$dir/database.secret.yaml"
+```
+
+Repeat with `overlays/pi` for the server. Postgres reads these values only when it first initialises its data directory, so sealing a new password for an existing database also needs `ALTER ROLE` run inside the pod.
+
 ## Rotation
 
 1. Generate a new pair in a separate directory: `SECRETS_DIR=.secrets/new bootstrap/sealing-key.sh generate`.

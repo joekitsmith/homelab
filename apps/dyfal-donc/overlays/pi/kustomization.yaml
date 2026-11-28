@@ -1,0 +1,11 @@
+resources:
+  - ../../base
+  - database.sealed.yaml
+patches:
+  - target:
+      kind: StatefulSet
+      name: postgres
+    patch: |-
+      - op: replace
+        path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
+        value: 10Gi
