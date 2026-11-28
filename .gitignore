@@ -42,3 +42,35 @@ terraform.rc
 # Optional: ignore plan files saved before destroying Terraform configuration
 # Uncomment the line below if you want to ignore planout files.
 # planout
+
+# Keys and certificates
+*.key
+*.pem
+.secrets/
+
+# Cluster access
+kubeconfig*
+*.kubeconfig
+
+# Unsealed Secrets awaiting sealing
+*.secret.yaml
+*.secret.yml
+*.unsealed.yaml
+*.unsealed.yml
+
+# Output of `mise run render`
+.render/
+
+# Local mise overrides
+mise.local.toml
+.mise.local.toml
+
+# Environment files
+.env
+.env.*
+
+# OS files
+.DS_Store
+
+# Agent working files
+.agents/

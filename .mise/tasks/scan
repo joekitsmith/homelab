@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Run all security scans"
+#MISE depends=["scan-secrets", "scan-config"]
+set -euo pipefail
+
+echo "scans passed"

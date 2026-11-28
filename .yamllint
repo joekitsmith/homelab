@@ -1,0 +1,17 @@
+extends: default
+
+ignore: |
+  .agents/
+  .render/
+  .terraform/
+
+rules:
+  document-start: disable
+  line-length: disable
+  truthy:
+    check-keys: false
+  comments:
+    min-spaces-from-content: 1
+  indentation:
+    spaces: 2
+    indent-sequences: consistent

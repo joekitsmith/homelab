@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="Render every kustomize directory into .render/"
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+command -v kustomize >/dev/null || { echo "kustomize not found; run 'mise install'" >&2; exit 1; }
+
+rm -rf .render
+mkdir -p .render
+
+find . -name kustomization.yaml -not -path './.git/*' -not -path './.agents/*' -not -path './.render/*' | sort | while IFS= read -r file; do
+  dir=$(dirname "$file")
+  name=$(echo "${dir#./}" | tr '/' '_')
+  echo "kustomize build ${dir}"
+  kustomize build "$dir" > ".render/${name}.yaml"
+done
