@@ -9,7 +9,6 @@ Third-party and shared components that every app relies on, each in its own fold
 | `traefik/` | Traefik values and the shared Gateway |
 | `sealed-secrets/` | Sealed Secrets controller |
 | `cloudflared/` | Cloudflare Tunnel connector (server only, not the local cluster) |
-| `cnpg/` | CloudNativePG, only if an app needs Postgres |
 
 ## Adding a component
 

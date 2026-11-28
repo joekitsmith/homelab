@@ -44,7 +44,7 @@ sed "s|targetRevision: main|targetRevision: ${TARGET_REVISION}|" "${repo_root}/b
 
 # Child apps take their git sources from the same branch; on main the override is cleared
 if [ "$TARGET_REVISION" != main ]; then
-  patches=$(printf '[{"target":{"kind":"Application","labelSelector":"git-ref=helm-values"},"patch":"- op: replace\\n  path: /spec/sources/1/targetRevision\\n  value: %s\\n"},{"target":{"kind":"Application","labelSelector":"git-ref=path"},"patch":"- op: replace\\n  path: /spec/source/targetRevision\\n  value: %s\\n"}]' "$TARGET_REVISION" "$TARGET_REVISION")
+  patches=$(printf '[{"target":{"kind":"Application","labelSelector":"git-ref=helm-values"},"patch":"- op: replace\\n  path: /spec/sources/1/targetRevision\\n  value: %s\\n"},{"target":{"kind":"Application","labelSelector":"git-ref=path"},"patch":"- op: replace\\n  path: /spec/source/targetRevision\\n  value: %s\\n"},{"target":{"kind":"ApplicationSet","labelSelector":"git-ref=appset"},"patch":"- op: replace\\n  path: /spec/generators/0/git/revision\\n  value: %s\\n- op: replace\\n  path: /spec/template/spec/source/targetRevision\\n  value: %s\\n"}]' "$TARGET_REVISION" "$TARGET_REVISION" "$TARGET_REVISION" "$TARGET_REVISION")
   kubectl --context "$context" -n argocd patch application root --type merge \
     -p "{\"spec\":{\"source\":{\"kustomize\":{\"patches\":${patches}}}}}"
 else

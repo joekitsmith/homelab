@@ -3,3 +3,4 @@ resources:
   - ../../platform/gateway-api
   - ../../platform/sealed-secrets
   - ../../platform/traefik
+  - apps.yaml
