@@ -1,0 +1,5 @@
+namespace: dyfal-donc
+resources:
+  - namespace.yaml
+  - postgres-service.yaml
+  - postgres-statefulset.yaml

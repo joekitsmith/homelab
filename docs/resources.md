@@ -8,5 +8,6 @@ Memory and CPU for the server (a Raspberry Pi 5 with 16 GB of RAM). Requests and
 | Sealed Secrets | 10m | 32Mi | 128Mi | 34Mi |
 | Traefik | 25m | 32Mi | 128Mi | 28Mi |
 | cloudflared (2 pods) | 20m | 64Mi | 256Mi | 40Mi |
+| Postgres (dyfal-donc) | 25m | 64Mi | 512Mi | 22Mi |
 
 k3s itself and its system pods are not included yet.
