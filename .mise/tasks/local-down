@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="Delete the local k3d cluster"
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+CLUSTER_NAME=${CLUSTER_NAME:-homelab}
+
+# Fail early if the tool is missing
+command -v k3d >/dev/null || { echo "k3d not found; run 'mise install'" >&2; exit 1; }
+
+# Delete the cluster if it exists
+if k3d cluster list "$CLUSTER_NAME" >/dev/null 2>&1; then
+  k3d cluster delete "$CLUSTER_NAME"
+else
+  echo "cluster ${CLUSTER_NAME} does not exist"
+fi

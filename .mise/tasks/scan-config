@@ -4,8 +4,11 @@
 #MISE dir="{{config_root}}"
 set -euo pipefail
 
+# Fail early if the tool is missing
 command -v trivy >/dev/null || { echo "trivy not found; run 'mise install'" >&2; exit 1; }
 
+# Rendered manifests
 trivy config --quiet --exit-code 1 --severity HIGH,CRITICAL --misconfig-scanners kubernetes .render
+# Dockerfiles and Terraform in the repo
 trivy config --quiet --exit-code 1 --severity HIGH,CRITICAL --misconfig-scanners dockerfile,terraform \
   --skip-dirs .render,.git,.agents,.secrets,.terraform .
