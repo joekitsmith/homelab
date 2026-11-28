@@ -1,3 +1,3 @@
 # platform/argocd
 
-Argo CD values, so Argo CD manages itself from git. Not yet populated.
+Helm values for Argo CD, used by `bootstrap/argocd-install.sh`.

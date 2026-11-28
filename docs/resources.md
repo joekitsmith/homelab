@@ -1,3 +1,9 @@
 # Resource budget
 
-A running memory and storage budget for the server (a Raspberry Pi 5 with 16 GB of RAM). Not yet written.
+Memory and CPU for the server (a Raspberry Pi 5 with 16 GB of RAM). Requests and limits come from each component's values. Usage is what `kubectl top pods` reported on an idle local cluster.
+
+| Component | CPU request | Memory request | Memory limit | Memory in use |
+|---|---|---|---|---|
+| Argo CD (5 pods) | 250m | 640Mi | 1408Mi | 224Mi |
+
+k3s itself and its system pods are not included yet.

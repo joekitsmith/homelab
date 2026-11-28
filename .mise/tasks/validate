@@ -31,9 +31,9 @@ fi
 echo "==> yamllint"
 yamllint .
 
-# Rendered manifests against Kubernetes and CRD schemas
+# Rendered manifests and the root apps against Kubernetes and CRD schemas
 echo "==> kubeconform"
-kubeconform -strict -summary -schema-location default -schema-location "$CRD_SCHEMAS" .render
+kubeconform -strict -summary -schema-location default -schema-location "$CRD_SCHEMAS" .render bootstrap/argocd
 
 # Terraform format, then validate and lint each directory
 echo "==> terraform"
