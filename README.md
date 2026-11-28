@@ -13,7 +13,7 @@ mise run scan                      # secret and misconfiguration scans
 mise exec -- pre-commit install    # run the checks on every commit
 ```
 
-CI runs the same checks on every pull request.
+CI runs `validate` and `scan` on every pull request.
 
 ## Versions
 
