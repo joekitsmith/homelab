@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+#MISE description="Install the sealing key and Argo CD on the local cluster"
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+context="k3d-${CLUSTER_NAME:-homelab}"
+
+# The cluster must exist first
+kubectl config get-contexts "$context" >/dev/null 2>&1 || { echo "cluster not found; run 'mise run local-up'" >&2; exit 1; }
+
+# Create the sealing key on first use
+if [ ! -f .secrets/sealed-secrets.key ]; then
+  bootstrap/sealing-key.sh generate
+fi
+
+# Key first, so the controller finds it when it starts
+bootstrap/sealing-key.sh install --context "$context"
+
+# Then Argo CD and the root app
+bootstrap/argocd-install.sh --cluster local
