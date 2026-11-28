@@ -1,0 +1,13 @@
+resources:
+  - ../../base
+images:
+  - name: ghcr.io/joekitsmith/app-name
+    newTag: "tag"
+patches:
+  - target:
+      kind: HTTPRoute
+      name: app-name
+    patch: |-
+      - op: add
+        path: /spec/hostnames
+        value: [app-name.localhost]
