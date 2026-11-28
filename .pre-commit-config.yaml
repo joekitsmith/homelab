@@ -1,6 +1,7 @@
 # Every hook is local and runs a tool pinned in mise.toml, so pre-commit never
 # fetches hook repositories or builds hook environments, and tool versions are
 # kept in one place.
+exclude: ^platform/gateway-api/manifests/standard-install\.yaml$
 repos:
   - repo: local
     hooks:

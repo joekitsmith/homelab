@@ -4,6 +4,8 @@ ignore: |
   .agents/
   .render/
   .terraform/
+  # Vendored upstream file, kept unchanged
+  platform/gateway-api/manifests/standard-install.yaml
 
 rules:
   document-start: disable
