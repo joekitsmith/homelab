@@ -16,7 +16,7 @@ Third-party and shared components that every app relies on, each in its own fold
 1. Create `platform/<name>/` with an `application.yaml` (an Argo CD Application), a `kustomization.yaml` that lists it, and any values or manifests.
 2. Label the Application so a branch override can reach it:
    - `git-ref: helm-values` for an upstream Helm chart. Use two sources: the chart first, then this repo with `ref: values`.
-   - `git-ref: path` for manifests kept in this repo. Use one source with `path:`.
+   - `git-ref: path` for manifests kept in this repo. Use one source whose `path:` is a `manifests/` subfolder with its own `kustomization.yaml`, so the Application and its manifests are built separately.
 3. Set the `argocd.argoproj.io/sync-wave` annotation. A wave starts only when the previous one is healthy.
 
    | Wave | Components |
