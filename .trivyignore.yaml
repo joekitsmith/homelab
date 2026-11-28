@@ -3,6 +3,10 @@ misconfigurations:
     paths:
       - helm_sealed-secrets.yaml
     statement: The controller creates Secrets from SealedSecrets in any namespace, so it needs this access.
+  - id: KSV-0041
+    paths:
+      - helm_traefik.yaml
+    statement: The Gateway provider reads TLS certificate Secrets from any namespace, and the chart has no narrower option.
   - id: KSV-0044
     paths:
       - helm_argocd.yaml
