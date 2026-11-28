@@ -2,3 +2,4 @@ resources:
   - ../../platform/argocd
   - ../../platform/gateway-api
   - ../../platform/sealed-secrets
+  - ../../platform/traefik
