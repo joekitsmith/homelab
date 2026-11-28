@@ -1,3 +1,4 @@
 resources:
   - ../../platform/argocd
   - ../../platform/gateway-api
+  - ../../platform/sealed-secrets

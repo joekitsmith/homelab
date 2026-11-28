@@ -34,6 +34,25 @@ A sealed secret is bound to its name and namespace, so changing either means sea
 ## Rotation
 
 1. Generate a new pair in a separate directory: `SECRETS_DIR=.secrets/new bootstrap/sealing-key.sh generate`.
-2. Install it into every cluster with `SECRETS_DIR=.secrets/new bootstrap/sealing-key.sh install --context <name>`, then restart the controller. The controller keeps old keys for decrypting and seals with the newest.
+2. Install it into every cluster and restart the controller, which reads its keys only at start-up. The old key stays for decrypting and the newest key is used for sealing.
+
+   ```bash
+   SECRETS_DIR=.secrets/new bootstrap/sealing-key.sh install --context <name>
+   kubectl --context <name> -n kube-system rollout restart deploy/sealed-secrets
+   ```
+
+   To confirm the new key is in use, the certificate the controller serves should show the new fingerprint:
+
+   ```bash
+   kubeseal --context <name> --controller-name sealed-secrets --controller-namespace kube-system --fetch-cert | openssl x509 -noout -fingerprint -sha256
+   ```
 3. Seal every secret again from its `*.secret.yaml` with `SEALING_CERT=.secrets/new/sealed-secrets.crt`, and commit the results.
-4. Once everything is re-sealed and deployed, delete the old key secret from each cluster, move the new files into `.secrets/`, and update the copy in your password manager.
+4. Once everything is re-sealed and deployed, remove the old key from each cluster and restart the controller. Key secrets are named `sealed-secrets-key-` followed by the first 8 characters of the certificate fingerprint:
+
+   ```bash
+   kubectl --context <name> -n kube-system get secrets -l sealedsecrets.bitnami.com/sealed-secrets-key
+   kubectl --context <name> -n kube-system delete secret <old key secret>
+   kubectl --context <name> -n kube-system rollout restart deploy/sealed-secrets
+   ```
+
+   Then move the new files into `.secrets/` and update the copy in your password manager.
