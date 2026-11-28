@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-#MISE description="Render every kustomize directory into .render/"
+#MISE description="Render every kustomize directory and Helm chart into .render/"
 #MISE dir="{{config_root}}"
 set -euo pipefail
 
 # Fail early if the tool is missing
-command -v kustomize >/dev/null || { echo "kustomize not found; run 'mise install'" >&2; exit 1; }
+for tool in kustomize helm; do
+  command -v "$tool" >/dev/null || { echo "${tool} not found; run 'mise install'" >&2; exit 1; }
+done
 
 # Start from an empty output directory
 rm -rf .render
@@ -16,4 +18,18 @@ find . -name kustomization.yaml -not -path './.git/*' -not -path './.agents/*' -
   name=$(echo "${dir#./}" | tr '/' '_')
   echo "kustomize build ${dir}"
   kustomize build "$dir" > ".render/${name}.yaml"
+done
+
+# Template every Helm chart named by an Application, with the chart, version and values file it declares
+for app in platform/*/application.yaml; do
+  grep -q '^ *chart:' "$app" || continue
+  name=$(basename "$(dirname "$app")")
+  repo=$(awk '/repoURL:/ {r=$NF} /^ *chart:/ {print r; exit}' "$app")
+  chart=$(awk '/^ *chart:/ {print $NF; exit}' "$app")
+  version=$(awk '/^ *chart:/ {getline; print $NF; exit}' "$app")
+  release=$(awk '/releaseName:/ {print $NF; exit}' "$app")
+  namespace=$(awk '/^ *destination:/ {d=1} d && /namespace:/ {print $NF; exit}' "$app")
+  values=$(sed -n 's|.*[$]values/||p' "$app")
+  echo "helm template ${chart} ${version} (${name})"
+  helm template "$release" "$chart" --repo "$repo" --version "$version" --namespace "$namespace" --values "$values" --include-crds > ".render/helm_${name}.yaml"
 done

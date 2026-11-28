@@ -1,0 +1,13 @@
+misconfigurations:
+  - id: KSV-0041
+    paths:
+      - helm_sealed-secrets.yaml
+    statement: The controller creates Secrets from SealedSecrets in any namespace, so it needs this access.
+  - id: KSV-0044
+    paths:
+      - helm_argocd.yaml
+    statement: Argo CD manages arbitrary resource types, so its roles cover all resources.
+  - id: KSV-0046
+    paths:
+      - helm_argocd.yaml
+    statement: Argo CD manages arbitrary resource types, so its roles cover all resources.
