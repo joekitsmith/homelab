@@ -11,6 +11,19 @@ for tool in yamllint kubeconform terraform tflint shellcheck actionlint; do
   command -v "$tool" >/dev/null || { echo "${tool} not found; run 'mise install'" >&2; exit 1; }
 done
 
+echo "==> kubectl and k3s versions"
+kubectl_minor=$(sed -n 's/^kubectl = "[0-9]*\.\([0-9]*\)\..*/\1/p' mise.toml 2>/dev/null || true)
+k3s_minor=$(sed -n 's/^K3S_VERSION=v[0-9]*\.\([0-9]*\)\..*/\1/p' bootstrap/versions.env 2>/dev/null || true)
+if [ -z "$kubectl_minor" ] || [ -z "$k3s_minor" ]; then
+  echo "could not read the kubectl version from mise.toml or K3S_VERSION from bootstrap/versions.env" >&2
+  exit 1
+fi
+skew=$((kubectl_minor - k3s_minor))
+if [ "${skew#-}" -gt 1 ]; then
+  echo "kubectl 1.${kubectl_minor} is more than one minor version away from k3s 1.${k3s_minor}" >&2
+  exit 1
+fi
+
 echo "==> yamllint"
 yamllint .
 
