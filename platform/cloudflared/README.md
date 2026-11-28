@@ -1,3 +1,11 @@
 # platform/cloudflared
 
-Cloudflare Tunnel connector, deployed on the server only (not on the local cluster). Not yet populated. It is added to `clusters/pi` only once the tunnel token exists.
+Cloudflare Tunnel connector for the server: two `cloudflared` replicas that carry requests from Cloudflare to Traefik. It is not listed in `clusters/local` or `clusters/pi`, because it needs a tunnel token that does not exist until the tunnel is created.
+
+The tunnel's public hostnames route to `http://traefik.traefik.svc.cluster.local:80`. The pods are ready only while the tunnel is connected, so they stay out of rotation if the token is wrong or Cloudflare is unreachable.
+
+To enable it on the server, in one commit:
+
+1. Seal the token as described in [docs/secrets.md](../../docs/secrets.md#tunnel-token).
+2. Add `cloudflared-token.sealed.yaml` to the `resources` in `manifests/kustomization.yaml`.
+3. Add `../../platform/cloudflared` to `clusters/pi/kustomization.yaml`.

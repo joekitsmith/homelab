@@ -31,6 +31,21 @@ The controller is configured not to renew its key automatically, so the key pair
 
 A sealed secret is bound to its name and namespace, so changing either means sealing it again.
 
+## Tunnel token
+
+The Cloudflare Tunnel connector reads its token from a Secret called `cloudflared-token` in the `cloudflared` namespace. Once the tunnel exists, seal its token without putting it on the command line or in shell history:
+
+```bash
+read -rs TUNNEL_TOKEN
+printf '%s' "$TUNNEL_TOKEN" | kubectl create secret generic cloudflared-token \
+  --namespace cloudflared --from-file=token=/dev/stdin --dry-run=client -o yaml \
+  > platform/cloudflared/manifests/cloudflared-token.secret.yaml
+mise run seal platform/cloudflared/manifests/cloudflared-token.secret.yaml
+unset TUNNEL_TOKEN
+```
+
+Then commit the `*.sealed.yaml` file and enable the connector as described in [platform/cloudflared](../platform/cloudflared/README.md).
+
 ## Rotation
 
 1. Generate a new pair in a separate directory: `SECRETS_DIR=.secrets/new bootstrap/sealing-key.sh generate`.
