@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Create the local k3d cluster, or start it if it already exists"
+#MISE dir="{{config_root}}"
+set -euo pipefail
+
+# The script is safe to run repeatedly
+exec bootstrap/k3d-up.sh
