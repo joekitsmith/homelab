@@ -4,13 +4,16 @@
 #MISE dir="{{config_root}}"
 set -euo pipefail
 
+# Commit of the community CRD schema catalogue, not a moving branch
 CRD_CATALOG_REF=784ec895547a36e548e6810b41f27baade3a0890
 CRD_SCHEMAS="https://raw.githubusercontent.com/datreeio/CRDs-catalog/${CRD_CATALOG_REF}/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
 
+# Fail early if a tool is missing
 for tool in yamllint kubeconform terraform tflint shellcheck actionlint; do
   command -v "$tool" >/dev/null || { echo "${tool} not found; run 'mise install'" >&2; exit 1; }
 done
 
+# kubectl may be at most one minor version away from k3s
 echo "==> kubectl and k3s versions"
 kubectl_minor=$(sed -n 's/^kubectl = "[0-9]*\.\([0-9]*\)\..*/\1/p' mise.toml 2>/dev/null || true)
 k3s_minor=$(sed -n 's/^K3S_VERSION=v[0-9]*\.\([0-9]*\)\..*/\1/p' bootstrap/versions.env 2>/dev/null || true)
@@ -24,12 +27,15 @@ if [ "${skew#-}" -gt 1 ]; then
   exit 1
 fi
 
+# YAML style
 echo "==> yamllint"
 yamllint .
 
+# Rendered manifests against Kubernetes and CRD schemas
 echo "==> kubeconform"
 kubeconform -strict -summary -schema-location default -schema-location "$CRD_SCHEMAS" .render
 
+# Terraform format, then validate and lint each directory
 echo "==> terraform"
 terraform fmt -check -recursive terraform
 find terraform -name '*.tf' -not -path '*/.terraform/*' -exec dirname {} \; | sort -u | while IFS= read -r dir; do
@@ -38,12 +44,14 @@ find terraform -name '*.tf' -not -path '*/.terraform/*' -exec dirname {} \; | so
   tflint --chdir="$dir"
 done
 
+# Every script and mise task
 echo "==> shellcheck"
 scripts=$(find bootstrap .mise/tasks -type f \( -name '*.sh' -o -path '.mise/tasks/*' \) | sort)
 if [ -n "$scripts" ]; then
   echo "$scripts" | xargs shellcheck -x
 fi
 
+# Workflows, if there are any
 echo "==> actionlint"
 if ls .github/workflows/*.y*ml >/dev/null 2>&1; then
   actionlint

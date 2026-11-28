@@ -3,11 +3,14 @@
 #MISE dir="{{config_root}}"
 set -euo pipefail
 
+# Fail early if the tool is missing
 command -v kustomize >/dev/null || { echo "kustomize not found; run 'mise install'" >&2; exit 1; }
 
+# Start from an empty output directory
 rm -rf .render
 mkdir -p .render
 
+# Build every directory that has a kustomization.yaml
 find . -name kustomization.yaml -not -path './.git/*' -not -path './.agents/*' -not -path './.render/*' | sort | while IFS= read -r file; do
   dir=$(dirname "$file")
   name=$(echo "${dir#./}" | tr '/' '_')
