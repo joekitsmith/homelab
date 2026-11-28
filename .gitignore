@@ -43,13 +43,7 @@ terraform.rc
 # Uncomment the line below if you want to ignore planout files.
 # planout
 
-# ---------------------------------------------------------------------------
-# Homelab additions
-# ---------------------------------------------------------------------------
-
-# Keys, certificates and credentials. The shared Sealed Secrets key lives in
-# .secrets/ (see bootstrap/sealing-key.sh) and must only ever be stored in a
-# password manager, never in git.
+# Keys and certificates
 *.key
 *.pem
 .secrets/
@@ -58,28 +52,25 @@ terraform.rc
 kubeconfig*
 *.kubeconfig
 
-# Unsealed Kubernetes Secret manifests awaiting sealing. Only the sealed output
-# (SealedSecret manifests) is committed.
+# Unsealed Secrets awaiting sealing
 *.secret.yaml
 *.secret.yml
 *.unsealed.yaml
 *.unsealed.yml
 
-# Scratch output from `mise run render`
+# Output of `mise run render`
 .render/
 
-# Personal mise overrides (mise.toml is the committed source of truth)
+# Local mise overrides
 mise.local.toml
 .mise.local.toml
 
-# Environment files holding secrets (bootstrap/versions.env is committed and
-# deliberately not matched by these patterns)
+# Environment files
 .env
 .env.*
 
-# OS and editor noise
+# OS files
 .DS_Store
 
-# Agent working files. Also covered by a global ignore;
-# listed here as a safety net for anyone cloning without it.
+# Agent working files
 .agents/

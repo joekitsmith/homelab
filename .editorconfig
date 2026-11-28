@@ -9,13 +9,11 @@ indent_style = space
 indent_size = 2
 
 [*.md]
-# Trailing double spaces are a hard line break in Markdown.
 trim_trailing_whitespace = false
 
 [*.{sh,bash}]
 indent_size = 2
 
-# mise file tasks have no extension
 [.mise/tasks/**]
 indent_size = 2
 
