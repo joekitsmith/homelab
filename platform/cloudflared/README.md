@@ -4,6 +4,8 @@ Cloudflare Tunnel connector for the server: two `cloudflared` replicas that carr
 
 The tunnel's public hostnames route to `http://traefik.traefik.svc.cluster.local:80`. The pods are ready only while the tunnel is connected, so they stay out of rotation if the token is wrong or Cloudflare is unreachable.
 
+Network policies in `manifests/` deny all traffic and allow only DNS, Traefik on port 8000, and outbound TCP and UDP on port 7844, which is what the tunnel uses to reach Cloudflare.
+
 To enable it on the server, in one commit:
 
 1. Seal the token as described in [docs/secrets.md](../../docs/secrets.md#tunnel-token).

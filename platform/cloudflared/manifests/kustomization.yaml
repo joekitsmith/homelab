@@ -1,3 +1,5 @@
+namespace: cloudflared
 resources:
   - namespace.yaml
   - deployment.yaml
+  - networkpolicies.yaml

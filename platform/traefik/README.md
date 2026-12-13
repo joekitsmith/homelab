@@ -9,3 +9,5 @@ parentRefs:
 ```
 
 The Ingress provider is off. For HTTPS from Traefik itself, see [docs/tls.md](../../docs/tls.md).
+
+A network policy in the values lets only `cloudflared` reach Traefik's web port. The local cluster has no tunnel, so `clusters/local/traefik-local-access.yaml` also allows the Docker network that k3d uses.
