@@ -7,14 +7,15 @@ k3s + Argo CD on a Raspberry Pi, serving joekitsmith.dev
 flowchart LR
     browser([Browser]) --> cloudflare[Cloudflare]
     cloudflare -->|tunnel| cloudflared
-    subgraph cluster [k3s cluster]
-        cloudflared --> traefik[Traefik Gateway]
-        traefik -->|HTTPRoute| apps[Apps]
-        argocd[Argo CD]
-    end
-    github[(GitHub: this repo)] -->|watched by| argocd
-    argocd -->|applies| cluster
+    cloudflared --> traefik[Traefik Gateway]
+    traefik -->|HTTPRoute| apps[Apps]
+    github[(GitHub: this repo)] --->|watched by| argocd[Argo CD]
+    argocd --->|applies| apps
+    classDef inCluster fill:#1f3a5f,stroke:#58a6ff,color:#ffffff
+    class cloudflared,traefik,apps,argocd inCluster
 ```
+
+The shaded boxes run in the k3s cluster.
 
 Cloudflare terminates HTTPS, and a tunnel carries requests to `cloudflared` in the cluster, which hands them to Traefik. Each app ships an `HTTPRoute` that attaches to Traefik's shared Gateway. Argo CD watches this repository and applies what is in it: platform components from `platform/` and every app under `apps/`. The local k3d cluster runs the same manifests without the tunnel, so an app is at `<name>.localhost` there.
 

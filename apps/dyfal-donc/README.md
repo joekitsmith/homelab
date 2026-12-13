@@ -35,6 +35,18 @@ Each limit is a Traefik `Middleware` attached to the route's rule. It answers `4
 - A route with its own row is not counted against `/api/auth/`.
 - A request without the header, such as any request to the local cluster, shares one allowance per route with every other request without it.
 
+## Network policies
+
+All traffic in the namespace is denied unless a policy allows it. What is allowed:
+
+| From | To |
+|---|---|
+| Traefik | `web` on 3000 and `api` on 8000 |
+| `api` | `postgres` on 5432 and `tts` on 8001 |
+| every pod | DNS |
+
+No pod has access to the internet, the Kubernetes API or other namespaces.
+
 ## Image tags
 
 Each overlay pins the three app images to a release tag in its `images:` block. Edit the tag by hand to deploy a new release, and read the release notes first: a release with a breaking change, or one that needs manual work on the database, says so at the top. Do not deploy `latest`.

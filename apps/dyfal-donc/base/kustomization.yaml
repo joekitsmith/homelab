@@ -12,6 +12,7 @@ resources:
   - strip-api.yaml
   - rate-limits.yaml
   - httproute.yaml
+  - networkpolicies.yaml
 configMapGenerator:
   - name: api-settings
     literals:

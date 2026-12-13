@@ -24,7 +24,7 @@ This renames the namespace, Deployment, Service, route, image and hostnames. The
 In `apps/$name/base/`:
 
 - The image is `ghcr.io/joekitsmith/$name`. If the image has another name, change it in `deployment.yaml` and in the `images:` block of both overlays, where the names must match.
-- The port is `8080` in `service.yaml`, `deployment.yaml` and `httproute.yaml`. Change all three if the app listens elsewhere.
+- The port is `8080` in `service.yaml`, `deployment.yaml`, `httproute.yaml` and `networkpolicies.yaml`. Change all four if the app listens elsewhere.
 - The probes use `/health`. Change the path in `deployment.yaml` if the app differs.
 - The container runs as user `10001`. Change `runAsUser` and `runAsGroup` if the image uses another.
 - Set resource requests and limits from what the app really uses.
@@ -33,6 +33,29 @@ In `apps/$name/overlays/local` and `apps/$name/overlays/pi`:
 
 - Set `newTag` in `kustomization.yaml` to the release to deploy. Do not use `latest`.
 - The hostnames are `$name.localhost` locally and `$name.joekitsmith.dev` on the server. Change them in the `HTTPRoute` patch if the app should live elsewhere.
+
+`networkpolicies.yaml` denies all traffic in the namespace and then allows only DNS and Traefik reaching the app on its port. The app cannot make any outbound connection until you allow it. Allow each destination the app needs, and nothing more. For a service outside the cluster, allow its addresses and port:
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-example-api
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: myapp
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 203.0.113.0/24
+      ports:
+        - port: 443
+          protocol: TCP
+```
+
+For another workload in the cluster, such as a database, match its pods with a `podSelector` in the `to` instead, and add a matching ingress policy on that workload. `apps/dyfal-donc/base/networkpolicies.yaml` has both.
 
 Settings that differ per cluster can go in a `configMapGenerator` in each overlay, as in `apps/dyfal-donc`. Credentials are sealed per overlay; see [Secrets](secrets.md#app-credentials).
 

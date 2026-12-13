@@ -4,3 +4,4 @@ resources:
   - service.yaml
   - deployment.yaml
   - httproute.yaml
+  - networkpolicies.yaml
